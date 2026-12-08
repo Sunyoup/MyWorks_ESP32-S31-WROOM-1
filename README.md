@@ -14,7 +14,7 @@ python -m esptool --chip esp32s31 -p <port> -b 921600 --no-stub write-flash @bui
 
 ## 1. ESP32-S31-WROOM-1 on an ESP32-S3 DevKit
 
-<img src="Devkit_S31.jpg" width="320" alt="ESP32-S31-WROOM-1 on an ESP32-S3-DevKitC style board">
+<img src="Devkit_S31.jpg" width="270" alt="ESP32-S31-WROOM-1 on an ESP32-S3-DevKitC style board">
 
 The ESP32-S31 is a dual-core RISC-V SoC with Wi-Fi 6 (2.4 GHz only), Bluetooth LE 5.4 and IEEE 802.15.4.
 The module used here is **N16R16V** (16 MB flash, 16 MB Octal PSRAM, run at 250 MHz).
