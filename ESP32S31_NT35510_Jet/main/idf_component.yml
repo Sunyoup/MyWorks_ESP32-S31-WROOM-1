@@ -1,0 +1,7 @@
+dependencies:
+  idf:
+    version: '>=6.0'
+  # IDF v6 부터 NT35510 드라이버는 컴포넌트 레지스트리에 있음
+  espressif/esp_lcd_nt35510: ^1.0.0
+  # XPT2046 저항식 터치 (한 점 터치)
+  atanisoft/esp_lcd_touch_xpt2046: 1.0.6

@@ -1,0 +1,5 @@
+dependencies:
+  idf:
+    version: '>=6.0'
+  espressif/esp_lcd_touch_gt911: '*'
+  espressif/led_strip: '*'

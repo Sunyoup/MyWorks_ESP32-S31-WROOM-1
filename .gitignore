@@ -1,0 +1,22 @@
+# ESP-IDF build output and generated files
+build/
+managed_components/
+sdkconfig
+sdkconfig.old
+*.bin
+*.elf
+*.map
+
+# Editor / language server
+.cache/
+.vscode/
+.idea/
+.clangd
+compile_commands.json
+
+# Local backups
+backup*/
+
+# OS
+.DS_Store
+Thumbs.db

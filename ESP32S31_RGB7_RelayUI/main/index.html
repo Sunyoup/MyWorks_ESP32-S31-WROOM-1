@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S31 Relay</title>
+<style>
+  :root { --bg:#15181d; --card:#22262d; --off:#55595f; --on:#22a045; --bad:#7a3a3a; --txt:#eee; --dim:#9aa0a6; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font-family:system-ui, sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.4rem; margin:4px 0 16px; text-align:center; }
+  .grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; }
+  @media (max-width:560px) { .grid { grid-template-columns:repeat(2, 1fr); } }
+  .relay { border:0; border-radius:16px; height:130px; color:#fff; font-size:1.3rem; font-weight:600;
+           background:var(--off); cursor:pointer; transition:background .15s; }
+  .relay span { display:block; font-size:1.8rem; margin-top:6px; }
+  .relay .nm { display:block; overflow-wrap:anywhere; }
+  .relay.on { background:var(--on); }
+  .relay.bad { background:var(--bad); }
+  .row { display:flex; gap:12px; margin-top:16px; align-items:center; flex-wrap:wrap; }
+  .all { flex:1; min-width:120px; border:0; border-radius:12px; height:56px; font-size:1.1rem; color:#fff; cursor:pointer; }
+  .allon { background:#1f6fb5; } .alloff { background:#8a3b3b; }
+  .inputs { display:flex; gap:18px; background:var(--card); border-radius:12px; padding:12px 16px; flex:2; min-width:260px; }
+  .led { width:22px; height:22px; border-radius:50%; background:#4a3a10; display:inline-block; vertical-align:middle; margin-right:6px; }
+  .led.on { background:#ffb020; box-shadow:0 0 10px #ffb020; }
+  #status { margin-top:16px; color:var(--dim); font-size:.9rem; text-align:center; }
+  #status.ok { color:#7cfc9a; } #status.bad { color:#ff7070; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ESP32-S31 Modbus RTU Relay</h1>
+  <div class="grid" id="relays"></div>
+  <div class="row">
+    <div class="inputs" id="inputs"><b>INPUT</b></div>
+    <button class="all allon" onclick="send('A=1')">ALL ON</button>
+    <button class="all alloff" onclick="send('A=0')">ALL OFF</button>
+  </div>
+  <div id="status">연결 중...</div>
+</main>
+<script>
+let ws, st = {r:0, i:0, on:false};
+const relays = document.getElementById('relays'), inputs = document.getElementById('inputs');
+for (let k = 1; k <= 4; k++) {
+  const b = document.createElement('button');
+  b.className = 'relay'; b.id = 'r' + k;
+  b.innerHTML = '<div class="nm"></div><span>--</span>';
+  b.querySelector('.nm').textContent = 'RELAY ' + k;
+  b.onclick = () => send('S' + k + '=' + (((st.r >> (k - 1)) & 1) ? 0 : 1));   // 지금 상태의 반대로
+  relays.appendChild(b);
+  const d = document.createElement('div');
+  d.innerHTML = '<i class="led" id="i' + k + '"></i>IN' + k;
+  inputs.appendChild(d);
+}
+function show() {
+  for (let k = 1; k <= 4; k++) {
+    const on = (st.r >> (k - 1)) & 1, b = document.getElementById('r' + k);
+    b.className = 'relay' + (!st.on ? ' bad' : on ? ' on' : '');
+    b.querySelector('span').textContent = !st.on ? '--' : on ? 'ON' : 'OFF';
+    if (st.n) b.querySelector('.nm').textContent = st.n[k - 1];      // 보드에서 정한 이름
+    document.getElementById('i' + k).className = 'led' + (((st.i >> (k - 1)) & 1) ? ' on' : '');
+  }
+  const s = document.getElementById('status');
+  s.className = st.on ? 'ok' : 'bad';
+  s.textContent = (st.on ? 'Modbus OK' : 'Modbus 응답 없음') + '  ·  relays 0x' + st.r.toString(16) +
+                  '  inputs 0x' + st.i.toString(16) + '  ·  ok ' + st.ok + '  err ' + st.err;
+}
+function send(m) { if (ws && ws.readyState === 1) ws.send(m); }
+function connect() {
+  ws = new WebSocket('ws://' + location.host + '/ws');
+  ws.onopen = () => ws.send('?');      // 접속하자마자 현재 상태(이름 포함) 요청
+  ws.onmessage = e => { st = JSON.parse(e.data); show(); };
+  ws.onclose = () => {
+    const s = document.getElementById('status');
+    s.className = 'bad'; s.textContent = '보드와 연결 끊김 — 다시 연결 중...';
+    setTimeout(connect, 1000);
+  };
+}
+connect();
+</script>
+</body>
+</html>
