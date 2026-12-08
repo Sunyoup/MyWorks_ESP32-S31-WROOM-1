@@ -19,9 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----------------------------------------------------------------------------
-Exceptions: folders that contain their own LICENSE file are covered by that
-license, not by the MIT license above:
-  - ESP32S31_NT35510_Jet/, ESP32S31_RGB7_Jet/   GPL-3.0 (see their LICENSE)
-  - */components/Jet/ (CubeCoders Jet library)  AGPL-3.0 (see its LICENSE)
